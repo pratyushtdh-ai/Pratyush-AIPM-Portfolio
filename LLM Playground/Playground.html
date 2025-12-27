@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Tuning Lab | Senior Engineer & Teacher Edition</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --error: #dc2626;
+            --accent: #7c3aed;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 { margin: 0; font-size: 2rem; }
+        header p { margin: 10px 0 0; opacity: 0.9; }
+
+        section {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; }
+        
+        input[type="text"], 
+        input[type="password"], 
+        textarea, 
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="range"] {
+            flex-grow: 1;
+            accent-color: var(--primary);
+        }
+
+        .slider-val {
+            min-width: 45px;
+            font-weight: bold;
+            color: var(--accent);
+            text-align: right;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+
+        .status-idle { background: #f1f5f9; color: #64748b; }
+        .status-valid { background: #dcfce7; color: #166534; }
+        .status-error { background: #fee2e2; color: #991b1b; }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+        }
+
+        .preset-chip {
+            padding: 10px;
+            background: #f1f5f9;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .preset-chip.active {
+            border-color: var(--primary);
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        #output-container {
+            background: #1e293b;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 100px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+        }
+
+        .loader {
+            display: none;
+            border: 3px solid #334155;
+            border-top: 3px solid #f8fafc;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        footer {
+            margin-top: 60px;
+            padding: 40px;
+            background: #f1f5f9;
+            border-radius: 12px;
+        }
+
+        .edu-box { margin-bottom: 25px; }
+        .edu-box h3 { color: var(--accent); margin-bottom: 8px; }
+
+        .tag {
+            display: inline-block;
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>LLM Behavior & Tuning Lab</h1>
+        <p>A Senior Engineer's Playground for Learning Inference Controls</p>
+    </header>
+
+    <section>
+        <h2>🔐 API Key Setup</h2>
+        <div class="form-group">
+            <label for="api-key">Gemini API Key</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="password" id="api-key" placeholder="Paste your API key here">
+                <button id="validate-btn" class="btn-primary">Validate Key</button>
+            </div>
+            <div style="margin-top: 10px;">
+                <span id="api-status-pill" class="status-pill status-idle">Not Validated</span>
+                <p id="api-error-msg" class="hint" style="color: var(--error); display: none;"></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="model-section" style="opacity: 0.5; pointer-events: none;">
+        <h2>🧠 Model Selection</h2>
+        <div class="form-group">
+            <select id="model-select">
+                <option value="">Select a model...</option>
+            </select>
+        </div>
+    </section>
+
+    <section>
+        <h2>🎭 Response Style</h2>
+        <div class="preset-grid" id="preset-container"></div>
+    </section>
+
+    <section>
+        <h2>🎛️ Model Controls (Inference Tuning)</h2>
+        <div class="grid">
+            <div class="form-group">
+                <label>Temperature <span class="tag">Creativity</span></label>
+                <div class="slider-wrapper">
+                    <input type="range" id="temp-slider" min="0" max="1.5" step="0.1" value="0.7">
+                    <span class="slider-val" id="temp-display">0.7</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Top-P <span class="tag">Probability</span></label>
+                <div class="slider-wrapper">
+                    <input type="range" id="topp-slider" min="0" max="1" step="0.01" value="0.95">
+                    <span class="slider-val" id="topp-display">0.95</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Top-K <span class="tag">Diversity</span></label>
+                <div class="slider-wrapper">
+                    <input type="range" id="topk-slider" min="1" max="100" step="1" value="40">
+                    <span class="slider-val" id="topk-display">40</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Max Tokens <span class="tag">Length</span></label>
+                <div class="slider-wrapper">
+                    <input type="range" id="tokens-slider" min="50" max="2048" step="50" value="500">
+                    <span class="slider-val" id="tokens-display">500</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>🧠 Instruction & Prompt</h2>
+        <div class="form-group">
+            <label>System / Instruction Prompt</label>
+            <textarea id="system-prompt" rows="3">You are a helpful assistant.</textarea>
+        </div>
+        <div class="form-group">
+            <label>User Prompt</label>
+            <textarea id="user-prompt" rows="4">Why is the sky blue?</textarea>
+        </div>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <button id="run-btn" class="btn-primary" disabled style="flex-grow: 1;">Run Prompt</button>
+            <div id="loader" class="loader"></div>
+        </div>
+    </section>
+
+    <section>
+        <h2>📤 Model Output</h2>
+        <div id="output-container">Response will appear here...</div>
+        <div style="margin-top: 15px; font-size: 0.8rem; color: var(--text-light); display: flex; justify-content: space-between;">
+            <span id="meta-model">Model: -</span>
+            <span id="meta-latency">Latency: -</span>
+        </div>
+    </section>
+
+    <footer>
+        <h2>📘 Understanding Fine-Tuning</h2>
+        <div class="edu-box">
+            <h3>🌡️ What is Temperature?</h3>
+            <p>Imagine a chef. <strong>0 Temperature</strong> means following the recipe perfectly every time. <strong>1.5 Temperature</strong> means the chef is feeling experimental and might add chocolate to your steak just to see what happens.</p>
+        </div>
+        <div class="edu-box">
+            <h3>🏗️ Real Fine-Tuning vs. This Tool</h3>
+            <p>This playground uses <strong>Inference Tuning</strong>. You are changing the <i>behavior</i> of the model on the fly. <strong>Real Fine-Tuning</strong> involves retraining the model's brain on thousands of specific examples to change its permanent internal weights.</p>
+        </div>
+    </footer>
+</div>
+
+<script>
+    const PRESETS = [
+        { name: 'Innovative Thinker', temp: 1.2, topP: 0.95, topK: 60, system: "You are a creative visionary. Connect unrelated ideas and suggest wild solutions." },
+        { name: 'Factual & Precise', temp: 0.1, topP: 0.1, topK: 5, system: "You are a technical encyclopedia. Provide short, precise facts only." },
+        { name: 'Funny Kid (8-10)', temp: 0.9, topP: 0.8, topK: 50, system: "You are a silly 9-year-old kid. Use emojis and tell a joke." },
+        { name: 'Product Manager', temp: 0.7, topP: 0.9, topK: 40, system: "You are a Senior PM. Give feedback using bullet points and business jargon." },
+        { name: 'No-Nonsense', temp: 0, topP: 1, topK: 1, system: "Provide direct answers only. No greetings." }
+    ];
+
+    let apiKey = "";
+
+    const els = {
+        apiInput: document.getElementById('api-key'),
+        validateBtn: document.getElementById('validate-btn'),
+        status: document.getElementById('api-status-pill'),
+        error: document.getElementById('api-error-msg'),
+        modelSection: document.getElementById('model-section'),
+        modelSelect: document.getElementById('model-select'),
+        presetCont: document.getElementById('preset-container'),
+        temp: document.getElementById('temp-slider'),
+        tempDisp: document.getElementById('temp-display'),
+        topp: document.getElementById('topp-slider'),
+        toppDisp: document.getElementById('topp-display'),
+        topk: document.getElementById('topk-slider'),
+        topkDisp: document.getElementById('topk-display'),
+        tokens: document.getElementById('tokens-slider'),
+        tokensDisp: document.getElementById('tokens-display'),
+        system: document.getElementById('system-prompt'),
+        user: document.getElementById('user-prompt'),
+        runBtn: document.getElementById('run-btn'),
+        output: document.getElementById('output-container'),
+        loader: document.getElementById('loader'),
+        metaModel: document.getElementById('meta-model'),
+        metaLatency: document.getElementById('meta-latency')
+    };
+
+    function init() {
+        PRESETS.forEach(p => {
+            const btn = document.createElement('div');
+            btn.className = 'preset-chip';
+            btn.innerText = p.name;
+            btn.onclick = () => {
+                els.temp.value = p.temp; els.tempDisp.innerText = p.temp;
+                els.topp.value = p.topP; els.toppDisp.innerText = p.topP;
+                els.topk.value = p.topK; els.topkDisp.innerText = p.topK;
+                els.system.value = p.system;
+                document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+            };
+            els.presetCont.appendChild(btn);
+        });
+
+        const sync = (s, d) => s.oninput = () => d.innerText = s.value;
+        sync(els.temp, els.tempDisp); sync(els.topp, els.toppDisp); sync(els.topk, els.topkDisp); sync(els.tokens, els.tokensDisp);
+
+        els.validateBtn.onclick = async () => {
+            const key = els.apiInput.value.trim();
+            if(!key) return;
+            els.status.innerText = "Checking...";
+            try {
+                const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+                const data = await resp.json();
+                if(data.error) throw new Error(data.error.message);
+                apiKey = key;
+                els.modelSelect.innerHTML = data.models.filter(m => m.supportedGenerationMethods.includes('generateContent'))
+                    .map(m => `<option value="${m.name}">${m.displayName}</option>`).join('');
+                els.status.innerText = "✓ Valid Key"; els.status.className = "status-pill status-valid";
+                els.modelSection.style.opacity = "1"; els.modelSection.style.pointerEvents = "all";
+                els.runBtn.disabled = false;
+                els.error.style.display = "none";
+            } catch(e) {
+                els.status.innerText = "Error"; els.status.className = "status-pill status-error";
+                els.error.innerText = e.message; els.error.style.display = "block";
+            }
+        };
+
+        els.runBtn.onclick = async () => {
+            els.loader.style.display = "block"; els.runBtn.disabled = true;
+            const start = Date.now();
+            try {
+                const model = els.modelSelect.value;
+                const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: els.user.value }] }],
+                        systemInstruction: { parts: [{ text: els.system.value }] },
+                        generationConfig: { 
+                            temperature: parseFloat(els.temp.value), 
+                            topP: parseFloat(els.topp.value), 
+                            topK: parseInt(els.topk.value), 
+                            maxOutputTokens: parseInt(els.tokens.value) 
+                        }
+                    })
+                });
+                const data = await resp.json();
+                if(data.error) throw new Error(data.error.message);
+                els.output.innerText = data.candidates[0].content.parts[0].text;
+                els.metaModel.innerText = `Model: ${model.split('/')[1]}`;
+                els.metaLatency.innerText = `Latency: ${((Date.now()-start)/1000).toFixed(2)}s`;
+            } catch(e) {
+                els.output.innerText = "Error: " + e.message;
+            } finally {
+                els.loader.style.display = "none"; els.runBtn.disabled = false;
+            }
+        };
+    }
+    init();
+</script>
+</body>
+</html>
